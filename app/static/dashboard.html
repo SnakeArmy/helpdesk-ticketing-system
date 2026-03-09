@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Helpdesk — Your IT support tickets">
+    <title>Helpdesk — My Tickets</title>
+    <link rel="stylesheet" href="/static/css/styles.css">
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎫</text></svg>">
+</head>
+
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="navbar-brand">
+            🎫 <span>Helpdesk</span>
+        </div>
+        <div class="navbar-actions">
+            <div class="navbar-user">
+                <div class="navbar-avatar" id="user-avatar"></div>
+                <span id="user-name"></span>
+            </div>
+            <button class="btn btn-ghost btn-sm" onclick="logout()">Logout</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1 class="page-title">My Tickets</h1>
+            <button class="btn btn-primary" onclick="openNewTicketModal()">
+                ＋ New Ticket
+            </button>
+        </div>
+
+        <!-- Filters -->
+        <div class="filter-bar">
+            <select class="form-select" id="filter-status" onchange="loadTickets()">
+                <option value="">All Statuses</option>
+                <option value="open">Open</option>
+                <option value="in_progress">In Progress</option>
+                <option value="resolved">Resolved</option>
+            </select>
+            <select class="form-select" id="filter-priority" onchange="loadTickets()">
+                <option value="">All Priorities</option>
+                <option value="low">Low</option>
+                <option value="medium">Medium</option>
+                <option value="high">High</option>
+                <option value="critical">Critical</option>
+            </select>
+        </div>
+
+        <!-- Ticket List -->
+        <div id="ticket-list" class="ticket-grid">
+            <div class="loading-overlay">
+                <span class="spinner"></span> Loading tickets...
+            </div>
+        </div>
+    </div>
+
+    <!-- New Ticket Modal -->
+    <div id="new-ticket-modal" class="modal-overlay hidden" onclick="closeModalOnOverlay(event)">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title">Submit New Ticket</h2>
+                <button class="modal-close" onclick="closeNewTicketModal()">✕</button>
+            </div>
+            <form id="ticket-form" onsubmit="handleSubmitTicket(event)">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label class="form-label" for="ticket-subject">Subject</label>
+                        <input class="form-input" type="text" id="ticket-subject"
+                            placeholder="Brief description of the issue" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="ticket-description">Description</label>
+                        <textarea class="form-textarea" id="ticket-description"
+                            placeholder="Provide detailed information about your issue..." required></textarea>
+                    </div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-md)">
+                        <div class="form-group">
+                            <label class="form-label" for="ticket-priority">Priority</label>
+                            <select class="form-select" id="ticket-priority" required>
+                                <option value="low">Low</option>
+                                <option value="medium" selected>Medium</option>
+                                <option value="high">High</option>
+                                <option value="critical">Critical</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="ticket-department">Department</label>
+                            <select class="form-select" id="ticket-department" required>
+                                <option value="it">IT</option>
+                                <option value="hr">HR</option>
+                                <option value="finance">Finance</option>
+                                <option value="operations">Operations</option>
+                                <option value="marketing">Marketing</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeNewTicketModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="submit-ticket-btn">Submit Ticket</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="/static/js/api.js"></script>
+    <script src="/static/js/tickets.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Helpdesk — Admin Dashboard for IT ticket management">
+    <title>Helpdesk — Admin Dashboard</title>
+    <link rel="stylesheet" href="/static/css/styles.css">
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎫</text></svg>">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+</head>
+
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="navbar-brand">
+            🎫 <span>Helpdesk</span> <span
+                style="font-size:var(--font-xs);color:var(--text-muted);font-weight:400;margin-left:4px">ADMIN</span>
+        </div>
+        <div class="navbar-actions">
+            <div class="navbar-user">
+                <div class="navbar-avatar" id="user-avatar"></div>
+                <span id="user-name"></span>
+            </div>
+            <button class="btn btn-ghost btn-sm" onclick="logout()">Logout</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- KPI Cards -->
+        <div class="page-header">
+            <h1 class="page-title">Dashboard</h1>
+        </div>
+
+        <div class="kpi-grid" id="kpi-grid">
+            <div class="kpi-card total">
+                <div class="kpi-icon">📊</div>
+                <div class="kpi-value" id="kpi-total">—</div>
+                <div class="kpi-label">Total Tickets</div>
+            </div>
+            <div class="kpi-card open">
+                <div class="kpi-icon">📬</div>
+                <div class="kpi-value" id="kpi-open">—</div>
+                <div class="kpi-label">Open</div>
+            </div>
+            <div class="kpi-card progress">
+                <div class="kpi-icon">🔧</div>
+                <div class="kpi-value" id="kpi-progress">—</div>
+                <div class="kpi-label">In Progress</div>
+            </div>
+            <div class="kpi-card resolved">
+                <div class="kpi-icon">✅</div>
+                <div class="kpi-value" id="kpi-resolved">—</div>
+                <div class="kpi-label">Resolved</div>
+            </div>
+        </div>
+
+        <!-- Charts -->
+        <div class="charts-grid">
+            <div class="chart-card">
+                <h3>Tickets by Priority</h3>
+                <div class="chart-wrapper">
+                    <canvas id="priority-chart"></canvas>
+                </div>
+            </div>
+            <div class="chart-card">
+                <h3>Tickets by Department</h3>
+                <div class="chart-wrapper">
+                    <canvas id="department-chart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabs: Tickets / Users -->
+        <div class="tab-bar">
+            <button class="tab-btn active" id="tab-tickets-btn" onclick="switchAdminTab('tickets')">All Tickets</button>
+            <button class="tab-btn" id="tab-users-btn" onclick="switchAdminTab('users')">User Management</button>
+        </div>
+
+        <!-- Tickets Tab -->
+        <div class="tab-content active" id="tab-tickets">
+            <div class="filter-bar">
+                <select class="form-select" id="admin-filter-status" onchange="loadAdminTickets()">
+                    <option value="">All Statuses</option>
+                    <option value="open">Open</option>
+                    <option value="in_progress">In Progress</option>
+                    <option value="resolved">Resolved</option>
+                </select>
+                <select class="form-select" id="admin-filter-priority" onchange="loadAdminTickets()">
+                    <option value="">All Priorities</option>
+                    <option value="low">Low</option>
+                    <option value="medium">Medium</option>
+                    <option value="high">High</option>
+                    <option value="critical">Critical</option>
+                </select>
+                <select class="form-select" id="admin-filter-dept" onchange="loadAdminTickets()">
+                    <option value="">All Departments</option>
+                    <option value="it">IT</option>
+                    <option value="hr">HR</option>
+                    <option value="finance">Finance</option>
+                    <option value="operations">Operations</option>
+                    <option value="marketing">Marketing</option>
+                </select>
+            </div>
+            <div class="data-table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Subject</th>
+                            <th>Submitter</th>
+                            <th>Priority</th>
+                            <th>Department</th>
+                            <th>Status</th>
+                            <th>Assigned</th>
+                            <th>Created</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tickets-table-body">
+                        <tr>
+                            <td colspan="9">
+                                <div class="loading-overlay"><span class="spinner"></span> Loading...</div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Users Tab -->
+        <div class="tab-content" id="tab-users">
+            <div class="data-table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                            <th>Joined</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="users-table-body">
+                        <tr>
+                            <td colspan="7">
+                                <div class="loading-overlay"><span class="spinner"></span> Loading...</div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ticket Detail Modal -->
+    <div id="ticket-detail-modal" class="modal-overlay hidden" onclick="if(event.target===this)closeTicketModal()">
+        <div class="modal" style="max-width: 640px">
+            <div class="modal-header">
+                <h2 class="modal-title" id="detail-title">Ticket Detail</h2>
+                <button class="modal-close" onclick="closeTicketModal()">✕</button>
+            </div>
+            <div class="modal-body">
+                <div id="detail-info"></div>
+
+                <!-- Status Update -->
+                <div class="form-group" style="margin-top: var(--space-md)">
+                    <label class="form-label">Update Status</label>
+                    <div style="display:flex;gap:var(--space-sm)">
+                        <select class="form-select" id="detail-status" style="flex:1">
+                            <option value="open">Open</option>
+                            <option value="in_progress">In Progress</option>
+                            <option value="resolved">Resolved</option>
+                        </select>
+                        <button class="btn btn-primary btn-sm" onclick="updateTicketStatus()">Update</button>
+                    </div>
+                </div>
+
+                <!-- Resolution Notes -->
+                <div style="margin-top: var(--space-lg)">
+                    <div class="section-header">
+                        <h3 class="section-title" style="font-size:var(--font-base)">Resolution Notes</h3>
+                    </div>
+                    <div class="notes-list" id="detail-notes">
+                        <p style="color:var(--text-muted);font-size:var(--font-sm)">No notes yet.</p>
+                    </div>
+                    <div style="display:flex;gap:var(--space-sm);margin-top:var(--space-md)">
+                        <input class="form-input" type="text" id="note-input" placeholder="Add a resolution note..."
+                            style="flex:1">
+                        <button class="btn btn-secondary btn-sm" onclick="addNote()">Add</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/api.js"></script>
+    <script src="/static/js/admin.js"></script>
+</body>
+
+</html>

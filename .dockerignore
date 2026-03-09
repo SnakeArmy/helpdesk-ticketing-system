@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*.pyo
+.env
+venv/
+helpdesk.db
+*.db-journal
+.git/
+.gitignore
+README.md
